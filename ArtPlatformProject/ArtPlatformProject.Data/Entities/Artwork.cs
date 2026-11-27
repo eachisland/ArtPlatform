@@ -12,7 +12,7 @@ namespace ArtPlatformProject.Data.Entities
         public string ImageUrl { get; set; } = "";
         public string? CloudinaryPublicId { get; set; }
         public string DominantColor { get; set; } = "";
-        public string Visibility { get; set; } = "Public";
+        public ArtworkVisibility Visibility { get; set; } = ArtworkVisibility.Public;
         public int ViewCount { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

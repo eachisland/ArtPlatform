@@ -170,7 +170,8 @@ namespace ArtPlatformProject.Data.Migrations
 
                     b.Property<string>("Visibility")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(7)
+                        .HasColumnType("nvarchar(7)");
 
                     b.HasKey("Id");
 
@@ -180,7 +181,10 @@ namespace ArtPlatformProject.Data.Migrations
 
                     b.HasIndex("MoodId");
 
-                    b.ToTable("Artworks");
+                    b.ToTable("Artworks", t =>
+                        {
+                            t.HasCheckConstraint("CK_Artworks_Visibility", "([Visibility] COLLATE Latin1_General_100_BIN2 = N'Public' AND DATALENGTH([Visibility]) = 12) OR ([Visibility] COLLATE Latin1_General_100_BIN2 = N'Private' AND DATALENGTH([Visibility]) = 14)");
+                        });
                 });
 
             modelBuilder.Entity("ArtPlatformProject.Data.Entities.ArtworkTag", b =>
@@ -252,9 +256,6 @@ namespace ArtPlatformProject.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("ApplicationUserId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<int>("ArtworkId")
                         .HasColumnType("int");
 
@@ -274,13 +275,43 @@ namespace ArtPlatformProject.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ApplicationUserId");
-
                     b.HasIndex("ArtworkId");
 
                     b.HasIndex("UserId");
 
                     b.ToTable("Comments");
+                });
+
+            modelBuilder.Entity("ArtPlatformProject.Data.Entities.Conversation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FirstParticipantId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("SecondParticipantId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SecondParticipantId");
+
+                    b.HasIndex("FirstParticipantId", "SecondParticipantId")
+                        .IsUnique();
+
+                    b.ToTable("Conversations", t =>
+                        {
+                            t.HasCheckConstraint("CK_Conversations_ParticipantOrder", "[FirstParticipantId] COLLATE Latin1_General_100_BIN2 < [SecondParticipantId] COLLATE Latin1_General_100_BIN2 AND [FirstParticipantId] <> [SecondParticipantId]");
+                        });
                 });
 
             modelBuilder.Entity("ArtPlatformProject.Data.Entities.Follow", b =>
@@ -317,6 +348,35 @@ namespace ArtPlatformProject.Data.Migrations
                     b.HasIndex("ArtworkId");
 
                     b.ToTable("Likes");
+                });
+
+            modelBuilder.Entity("ArtPlatformProject.Data.Entities.Message", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("SentByFirstParticipant")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId", "SentAt", "Id");
+
+                    b.ToTable("Messages");
                 });
 
             modelBuilder.Entity("ArtPlatformProject.Data.Entities.Mood", b =>
@@ -578,10 +638,6 @@ namespace ArtPlatformProject.Data.Migrations
 
             modelBuilder.Entity("ArtPlatformProject.Data.Entities.Comment", b =>
                 {
-                    b.HasOne("ArtPlatformProject.Data.Entities.ApplicationUser", null)
-                        .WithMany("Comments")
-                        .HasForeignKey("ApplicationUserId");
-
                     b.HasOne("ArtPlatformProject.Data.Entities.Artwork", "Artwork")
                         .WithMany("Comments")
                         .HasForeignKey("ArtworkId")
@@ -589,7 +645,7 @@ namespace ArtPlatformProject.Data.Migrations
                         .IsRequired();
 
                     b.HasOne("ArtPlatformProject.Data.Entities.ApplicationUser", "User")
-                        .WithMany()
+                        .WithMany("Comments")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -597,6 +653,25 @@ namespace ArtPlatformProject.Data.Migrations
                     b.Navigation("Artwork");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ArtPlatformProject.Data.Entities.Conversation", b =>
+                {
+                    b.HasOne("ArtPlatformProject.Data.Entities.ApplicationUser", "FirstParticipant")
+                        .WithMany()
+                        .HasForeignKey("FirstParticipantId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ArtPlatformProject.Data.Entities.ApplicationUser", "SecondParticipant")
+                        .WithMany()
+                        .HasForeignKey("SecondParticipantId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("FirstParticipant");
+
+                    b.Navigation("SecondParticipant");
                 });
 
             modelBuilder.Entity("ArtPlatformProject.Data.Entities.Follow", b =>
@@ -635,6 +710,17 @@ namespace ArtPlatformProject.Data.Migrations
                     b.Navigation("Artwork");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ArtPlatformProject.Data.Entities.Message", b =>
+                {
+                    b.HasOne("ArtPlatformProject.Data.Entities.Conversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -719,6 +805,11 @@ namespace ArtPlatformProject.Data.Migrations
             modelBuilder.Entity("ArtPlatformProject.Data.Entities.Category", b =>
                 {
                     b.Navigation("Artworks");
+                });
+
+            modelBuilder.Entity("ArtPlatformProject.Data.Entities.Conversation", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("ArtPlatformProject.Data.Entities.Mood", b =>

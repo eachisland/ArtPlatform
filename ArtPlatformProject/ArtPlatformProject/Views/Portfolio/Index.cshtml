@@ -1,0 +1,38 @@
+@model PortfolioViewModel
+@{
+    ViewData["Title"] = Model.DisplayName;
+}
+
+<header class="mb-4">
+    @if (!string.IsNullOrWhiteSpace(Model.ProfileImageUrl))
+    {
+        <img src="@Model.ProfileImageUrl" alt="" width="96" height="96" class="rounded-circle object-fit-cover mb-2" />
+    }
+    <h1>@Model.DisplayName</h1>
+    @if (!string.IsNullOrWhiteSpace(Model.Bio))
+    {
+        <p>@Model.Bio</p>
+    }
+</header>
+
+@if (Model.Artworks.Count == 0)
+{
+    <p>No public artwork yet.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+        @foreach (var artwork in Model.Artworks)
+        {
+            <div class="col">
+                <article class="card h-100">
+                    <img src="@artwork.ImageUrl" alt="@artwork.Title" loading="lazy" class="card-img-top" />
+                    <div class="card-body">
+                        <h2 class="h5">@artwork.Title</h2>
+                        <p class="card-text">@artwork.Likes likes · @artwork.Views views</p>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}
