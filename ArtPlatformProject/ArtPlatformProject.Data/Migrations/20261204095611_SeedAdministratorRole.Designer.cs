@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ArtPlatformProject.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261130065039_SeedAdministratorRole")]
+    [Migration("20261204095611_SeedAdministratorRole")]
     partial class SeedAdministratorRole
     {
         /// <inheritdoc />
