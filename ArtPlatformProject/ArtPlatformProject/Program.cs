@@ -1,6 +1,8 @@
 using ArtPlatformProject.Data.Data;
 using ArtPlatformProject.Data.Entities;
+using ArtPlatformProject.Web.Data;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,8 +17,18 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
+{
+    try
+    {
+        await DemoDataSeeder.SeedAsync(app.Services, app.Configuration["DemoSeed:Password"]);
+    }
+    catch (SqlException exception)
+    {
+        app.Logger.LogWarning(exception, "Demo data could not be seeded. Check the development database connection and migrations.");
+    }
+}
+else
 {
     app.UseExceptionHandler("/Home/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.

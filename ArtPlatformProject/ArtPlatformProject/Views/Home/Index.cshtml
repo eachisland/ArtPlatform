@@ -1,8 +1,65 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model GalleryViewModel
+@{
+    ViewData["Title"] = "Explore artwork";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<header class="gallery-header">
+    <div class="gallery-intro">
+        <h1>Find art worth a closer look.</h1>
+        <p>Explore the gallery by title, artist, mood, or medium.</p>
+        <a href="#gallery-heading" class="studio-button">Browse the gallery</a>
+    </div>
+    <figure class="gallery-feature">
+        <img src="https://www.artic.edu/iiif/2/b0effb1c-ff23-bbaa-f809-9fd94e31c1a0/full/843,/0/default.jpg"
+             alt="Two figures on a grassy cliff above the sea" width="843" height="692" fetchpriority="high" data-artwork-image />
+        <figcaption>Cliff Walk at Pourville · Claude Monet</figcaption>
+    </figure>
+</header>
+
+<section class="gallery-section" aria-labelledby="gallery-heading">
+    <h2 id="gallery-heading">@(Model.Search.Length > 0 || Model.CategoryId.HasValue ? "Search results" : "Latest artwork")</h2>
+    <form asp-controller="Home" asp-action="Index" asp-fragment="gallery-heading" method="get" class="gallery-filters">
+        <div>
+            <label for="gallery-search" class="form-label">Search</label>
+            <input id="gallery-search" name="search" value="@Model.Search" type="search" class="form-control" placeholder="Title, artist, or mood" />
+        </div>
+        <div>
+            <label for="gallery-category" class="form-label">Category</label>
+            <select id="gallery-category" name="categoryId" class="form-select">
+                <option value="">All categories</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id" selected="@(category.Id == Model.CategoryId)">@category.Name</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="studio-button">Search</button>
+    </form>
+    @if (Model.Search.Length > 0 || Model.CategoryId.HasValue)
+    {
+        <a asp-action="Index" asp-fragment="gallery-heading" class="d-inline-block mb-3">Clear filters</a>
+    }
+
+    @if (Model.Artworks.Count == 0)
+    {
+        <p>No public artwork found.</p>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+            @foreach (var artwork in Model.Artworks)
+            {
+                <div class="col">
+                    <article class="card h-100 gallery-card">
+                        <img src="@artwork.ImageUrl" alt="@artwork.Title" loading="lazy" class="card-img-top gallery-artwork" data-artwork-image />
+                        <div class="card-body">
+                            <p class="gallery-category">@artwork.Category</p>
+                            <h3 class="h5 card-title">@artwork.Title</h3>
+                            <a asp-controller="Portfolio" asp-action="Index" asp-route-id="@artwork.AuthorId">@artwork.Artist</a>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    }
+</section>

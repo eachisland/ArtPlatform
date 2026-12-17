@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ArtPlatformProject.Models;
+namespace ArtPlatformProject.Web.Models;
 
 public class LoginViewModel
 {
-    [Required, EmailAddress, StringLength(256)]
+    [Required, StringLength(256), Display(Name = "Email or username")]
     public string Email { get; set; } = "";
 
     [Required, DataType(DataType.Password)]

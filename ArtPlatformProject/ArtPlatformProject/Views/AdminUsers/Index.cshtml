@@ -1,0 +1,44 @@
+@model IReadOnlyList<AdminUserRow>
+@{
+    ViewData["Title"] = "Manage users";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <h1 class="mb-0">Manage users</h1>
+    <a class="studio-button" asp-action="Create">Add user</a>
+</div>
+
+@if (TempData["AdminUserNotice"] is string notice)
+{
+    <p class="alert alert-success" role="status">@notice</p>
+}
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Account</th>
+                <th scope="col">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>@user.DisplayName</td>
+                    <td>@user.Email</td>
+                    <td>@(user.IsAdministrator ? "Administrator" : "User")</td>
+                    <td>
+                        @if (!user.IsAdministrator)
+                        {
+                            <a class="me-3" asp-action="Edit" asp-route-id="@user.Id">Edit</a>
+                            <a class="text-danger" asp-action="Delete" asp-route-id="@user.Id">Delete</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

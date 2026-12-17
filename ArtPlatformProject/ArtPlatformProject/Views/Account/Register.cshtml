@@ -3,8 +3,9 @@
     ViewData["Title"] = "Create an account";
 }
 
-<div class="mx-auto col-md-6 col-lg-5">
+<section class="account-card">
     <h1>@ViewData["Title"]</h1>
+    <p>Choose the name that will appear on your artist profile.</p>
     <form asp-action="Register" method="post">
         <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
         <div class="mb-3">
@@ -27,7 +28,7 @@
             <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" required />
             <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
         </div>
-        <button type="submit" class="btn btn-primary">Create account</button>
-        <a asp-action="Login" class="ms-2">Log in</a>
+        <button type="submit" class="studio-button account-submit">Create account</button>
     </form>
-</div>
+    <p class="account-switch">Already have an account? <a asp-action="Login">Log in</a></p>
+</section>

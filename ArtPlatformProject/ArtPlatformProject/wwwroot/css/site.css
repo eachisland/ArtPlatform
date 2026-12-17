@@ -1,5 +1,9 @@
 html {
   font-size: 14px;
+  --footer-height: 40px;
+  --studio-ink: #20352b;
+  --studio-accent: #234e3d;
+  --studio-line: #d7dfd4;
 }
 
 @media (min-width: 768px) {
@@ -18,7 +22,119 @@ html {
 }
 
 body {
-  margin-bottom: 60px;
+  margin-bottom: var(--footer-height);
+  background: #faf9f5;
+  color: var(--studio-ink);
+}
+
+.studio-header {
+  background: #fff;
+  border-bottom: 1px solid var(--studio-line);
+  margin-bottom: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.studio-nav,
+.studio-nav-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(0.65rem, 2vw, 1.5rem);
+}
+
+.studio-nav {
+  min-height: 4.5rem;
+  padding-block: 0.65rem;
+}
+
+.studio-nav-actions {
+  margin-inline-start: auto;
+}
+
+a.studio-brand {
+  color: var(--studio-ink);
+  font: 700 1.55rem Georgia, serif;
+  text-decoration: none;
+}
+
+.studio-nav .studio-nav-link {
+  border: 0;
+  padding: 0.35rem 0;
+  background: transparent;
+  color: var(--studio-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.studio-nav .studio-nav-link:hover {
+  text-decoration: underline;
+}
+
+.studio-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: var(--studio-accent);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.studio-nav a.studio-button,
+.studio-button:hover {
+  color: #fff;
+}
+
+.studio-button:hover {
+  background: #183a2c;
+}
+
+.account-card {
+  max-width: 30rem;
+  margin: clamp(1.5rem, 5vw, 4rem) auto;
+  padding: clamp(1.3rem, 5vw, 2.5rem);
+  background: #fff;
+  border: 1px solid var(--studio-line);
+  border-radius: 1rem;
+}
+
+.account-card h1 {
+  font: 500 clamp(2rem, 6vw, 3rem)/1.1 Georgia, serif;
+}
+
+.account-card .form-label {
+  font-weight: 600;
+}
+
+.account-card .form-control,
+.gallery-filters .form-control,
+.gallery-filters .form-select {
+  min-height: 2.75rem;
+  border-color: var(--studio-line);
+  border-radius: 0.5rem;
+}
+
+.account-submit {
+  width: 100%;
+}
+
+.account-switch {
+  margin: 1.25rem 0 0;
+  text-align: center;
+}
+
+.artwork-unavailable {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: #e9eee4;
+  color: #46534b;
+  text-align: center;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {

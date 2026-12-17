@@ -1,0 +1,14 @@
+@model AdminUserRow
+@{
+    ViewData["Title"] = "Delete user";
+}
+
+<section class="account-card">
+    <h1>Delete user</h1>
+    <p>Delete <strong>@Model.DisplayName</strong> (@Model.Email)? This also removes their artworks, comments, likes, follows, and private conversations. This action is permanent.</p>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <button type="submit" class="btn btn-danger">Delete user</button>
+        <a asp-action="Index" class="ms-2">Cancel</a>
+    </form>
+</section>

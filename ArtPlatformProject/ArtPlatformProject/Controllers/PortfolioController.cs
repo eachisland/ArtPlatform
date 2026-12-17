@@ -1,16 +1,16 @@
 using ArtPlatformProject.Data.Data;
 using ArtPlatformProject.Data.Entities;
-using ArtPlatformProject.Models;
+using ArtPlatformProject.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace ArtPlatformProject.Controllers;
+namespace ArtPlatformProject.Web.Controllers;
 
 public class PortfolioController(ApplicationDbContext database) : Controller
 {
     public async Task<IActionResult> Index(string id, CancellationToken cancellationToken)
     {
-        var portfolio = await database.Users
+        var portfolio = await database.Users // need to remove buisness logic from controller and move it to a service layer
             .AsNoTracking()
             .Where(user => user.Id == id)
             .Select(user => new PortfolioViewModel(
@@ -27,6 +27,6 @@ public class PortfolioController(ApplicationDbContext database) : Controller
                     .ToList()))
             .SingleOrDefaultAsync(cancellationToken);
 
-        return portfolio is null ? NotFound() : View(portfolio);
+        return portfolio is null ? NotFound() : View(portfolio); //custom error pages
     }
 }

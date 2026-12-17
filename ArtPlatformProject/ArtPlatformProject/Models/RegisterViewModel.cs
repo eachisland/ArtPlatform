@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ArtPlatformProject.Models;
+namespace ArtPlatformProject.Web.Models;
 
 public class RegisterViewModel
 {

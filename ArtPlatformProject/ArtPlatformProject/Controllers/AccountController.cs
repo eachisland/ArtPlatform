@@ -1,17 +1,19 @@
 using ArtPlatformProject.Data.Data;
 using ArtPlatformProject.Data.Entities;
-using ArtPlatformProject.Models;
+using ArtPlatformProject.Web.Data;
+using ArtPlatformProject.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-namespace ArtPlatformProject.Controllers;
+namespace ArtPlatformProject.Web.Controllers;
 
 [AutoValidateAntiforgeryToken]
 public class AccountController(
     UserManager<ApplicationUser> userManager,
     SignInManager<ApplicationUser> signInManager,
     ApplicationDbContext database,
+    IWebHostEnvironment environment,
     ILogger<AccountController> logger) : Controller
 {
     private const string RegistrationUnavailable = "We couldn't create your account. Please try again later.";
@@ -106,7 +108,15 @@ public class AccountController(
             return View(input);
         }
 
-        var user = await userManager.FindByEmailAsync(input.Email.Trim());
+        var login = input.Email.Trim();
+        var user = login.Equals(DemoDataSeeder.AdminUsername, StringComparison.OrdinalIgnoreCase)
+            ? await userManager.FindByIdAsync(DemoDataSeeder.AdminId)
+            : await userManager.FindByEmailAsync(login);
+
+        if (user?.Id == DemoDataSeeder.AdminId && !environment.IsDevelopment())
+        {
+            user = null;
+        }
         var signInResult = user is null
             ? null
             : await signInManager.PasswordSignInAsync(
@@ -117,7 +127,7 @@ public class AccountController(
             return RedirectAfterLogin(input.ReturnUrl);
         }
 
-        ModelState.AddModelError(string.Empty, "Couldn't sign in. Check your email and password or try again later.");
+        ModelState.AddModelError(string.Empty, "Couldn't sign in. Check your login and password or try again later.");
         return View(input);
     }
 

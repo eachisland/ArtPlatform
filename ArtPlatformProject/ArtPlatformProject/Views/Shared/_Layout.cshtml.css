@@ -40,9 +40,15 @@ button.accept-policy {
 }
 
 .footer {
-  position: absolute;
+  position: fixed;
   bottom: 0;
-  width: 100%;
-  white-space: nowrap;
-  line-height: 60px;
+  inset-inline: 0;
+  z-index: 1030;
+  background-color: var(--bs-body-bg, #fff);
+  height: var(--footer-height);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  font-size: 0.875rem;
+  line-height: 1.2;
 }

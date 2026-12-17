@@ -1,4 +1,4 @@
-namespace ArtPlatformProject.Models;
+namespace ArtPlatformProject.Web.Models;
 
 public record PortfolioViewModel(
     string DisplayName,
