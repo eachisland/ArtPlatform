@@ -50,7 +50,7 @@ public static class DemoDataSeeder
                 Id = AdminId,
                 UserName = AdminUsername,
                 Email = "",
-                DisplayName = "Local Admin"
+                DisplayName = ""
             };
             administrator.PasswordHash = users.PasswordHasher.HashPassword(administrator, "admin");
             EnsureSucceeded(await users.CreateAsync(administrator));
